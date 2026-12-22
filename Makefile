@@ -14,6 +14,10 @@ DL_LIBS ?=
 else
 DL_LIBS ?= -ldl
 endif
+.PHONY: test-nll-aliases
+test-nll-aliases: all
+	@sh tests/test_nll_aliases.sh
+
 .PHONY: test-bare-function-call
 test-bare-function-call: all
 	@sh tests/test_bare_function_call.sh
