@@ -495,7 +495,7 @@ static Expr *parse_primary(Parser *p) {
         char *name = previous(p)->text;
         if (!custom && strcmp(name, "yes") == 0) { Expr *e = new_expr(E_VALUE, token.line); e->as.value.kind = V_BOOL; e->as.value.as.boolean = true; return e; }
         if (!custom && strcmp(name, "no") == 0) { Expr *e = new_expr(E_VALUE, token.line); e->as.value.kind = V_BOOL; e->as.value.as.boolean = false; return e; }
-        if (!custom && strcmp(name, "void") == 0) { Expr *e = new_expr(E_VALUE, token.line); e->as.value.kind = V_NIL; return e; }
+        if (!custom && (strcmp(name, "void") == 0 || strcmp(name, "nllvd") == 0)) { Expr *e = new_expr(E_VALUE, token.line); e->as.value.kind = V_NIL; return e; }
         Expr *e = new_expr(E_VARIABLE, token.line); e->column = token.column; e->as.name = name; return e;
     }
     if (match(p, T_LPAREN)) {
@@ -610,10 +610,10 @@ static Stmt *parse_block(Parser *p, bool stop_at_else, bool stop_at_brace) {
                 stmt = new_stmt(S_LOCAL, start.line); stmt->as.variable.name = name.text;
                 if (match(p, T_ASSIGN)) stmt->as.variable.value = parse_expression(p, 1);
             }
-        } else if (match_keyword(p, "dodef") || match_keyword(p, "funemp") || match_keyword(p, "define")) {
+        } else if (match_keyword(p, "dodef") || match_keyword(p, "funemp") || match_keyword(p, "nllfunc") || match_keyword(p, "define")) {
             const char *declaration_kind = previous(p)->text;
             bool is_dodef = strcmp(declaration_kind, "dodef") == 0;
-            bool is_funemp = strcmp(declaration_kind, "funemp") == 0;
+            bool is_funemp = strcmp(declaration_kind, "funemp") == 0 || strcmp(declaration_kind, "nllfunc") == 0;
             if ((is_dodef || is_funemp) && (p->block_depth != 1 || p->class_depth != 0))
                 report_error(start.line, "dodef and funemp declarations are only allowed at the program's top level");
             if (!is_dodef && !is_funemp && p->dodef_depth == 0 && p->funemp_depth == 0 && p->class_depth == 0 && !p->header_library && !p->legacy_source)
