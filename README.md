@@ -25,6 +25,7 @@ YXX is separate from Y_. It preserves stash, dodef, local define, give, when/els
 Requires a C11 compiler, a C++20 compiler, GNU Make or CMake 3.20+.
 
 ~~~sh
+make dep  # install the native build toolchain
 make
 sudo make install
 ./ylang++ examples/hello.ysrpp
