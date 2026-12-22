@@ -7,7 +7,7 @@ cat > "$tmp/nll-aliases.ysrpp" <<'EOF'
 nllfunc greet() {
     ytd::yout || "nllfunc-ok" || finl;
 };
-nllfunc main() {
+dodef main() {
     stash result = nllvd;
     greet();
     ytd::yout || type(result) || finl;
