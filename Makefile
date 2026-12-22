@@ -14,9 +14,25 @@ DL_LIBS ?=
 else
 DL_LIBS ?= -ldl
 endif
+.PHONY: test-nll-aliases
+test-nll-aliases: all
+	@sh tests/test_nll_aliases.sh
+
 .PHONY: test-bare-function-call
 test-bare-function-call: all
 	@sh tests/test_bare_function_call.sh
+
+
+.PHONY: dep
+dep:
+	@set -eu; \
+	if command -v cc >/dev/null 2>&1 && command -v c++ >/dev/null 2>&1 && command -v clang++ >/dev/null 2>&1 && command -v clang >/dev/null 2>&1; then echo "Clang and Clang++ are already installed."; exit 0; fi; \
+	if command -v apt-get >/dev/null 2>&1; then sudo apt-get update && sudo apt-get install -y build-essential clang cmake; \
+	elif command -v dnf >/dev/null 2>&1; then sudo dnf install -y gcc gcc-c++ make clang cmake; \
+	elif command -v pacman >/dev/null 2>&1; then sudo pacman -S --needed --noconfirm base-devel clang cmake; \
+	elif command -v zypper >/dev/null 2>&1; then sudo zypper install -y gcc gcc-c++ make clang cmake; \
+	elif command -v brew >/dev/null 2>&1; then brew install llvm cmake; \
+	else echo "No supported package manager found. Install C11/C++20 compilers, GNU Make, CMake, and Clang/Clang++ manually." >&2; exit 1; fi
 
 .PHONY: all clean libraries help test-runtime-install test-diagnostics test-ypp-identity test-funemp test-braces test-entry-validation test-undefined-names test-extlib test-target-triple test-math-entry test-defer test-numeric-types test-unused-variable-warnings FORCE install install-runtime
 .DEFAULT_GOAL := all

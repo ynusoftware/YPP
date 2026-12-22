@@ -14,6 +14,8 @@ jobs:
           repository: theprojectcreatorof2amthoughts/Y_
           ref: chore/rename-ysrc-ysrm-extensions
           path: Y_
+      - name: Verify dependency installer
+        run: make dep
       - name: Build with Make
         run: make -j2
       - name: Runtime integration test
@@ -37,6 +39,8 @@ jobs:
         run: make test-modern-headers
       - name: Y++ funemp function test
         run: sh tests/test_funemp.sh
+      - name: Y++ nll aliases test
+        run: make test-nll-aliases
       - name: Y++ bare zero-argument function call test
         run: make test-bare-function-call
       - name: Y++ mandatory brace syntax test
