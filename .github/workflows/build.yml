@@ -69,7 +69,7 @@ jobs:
         run: make test-target-triple
       - name: Build a Y_ module and load it from Y++
         run: |
-          make -C Y_
+          make -C Y_ all
           ./Y_/gyy --module Y_/examples/interop_module.yf -o build/interop_module.ysrm
           ./ylang++ --y-module ./build/interop_module.ysrm examples/interop_host.yfpp | tee y-module-output.txt
           grep -q "Hello from a separately compiled Y_ module" y-module-output.txt
