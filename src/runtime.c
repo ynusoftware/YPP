@@ -365,14 +365,14 @@ static void tokenize(Parser *parser, const char *source) {
                 continue;
             }
             while (*cursor == ' ' || *cursor == '\t') ++cursor;
-            if (*cursor != '%') { report_error(line, "expected '%' before embedded .hlypp library path");
+            if (*cursor != '%') { report_error(line, "expected '%' before embedded .yhlpp library path");
                     while (*cursor && *cursor != '\n') ++cursor;
                     continue; }
             ++cursor;
             const char *path_start = cursor;
             while (*cursor && *cursor != '%' && *cursor != '\n') ++cursor;
             if (*cursor != '%' || cursor == path_start) {
-                report_error(line, "expected a non-empty .hlypp path between '%' markers");
+                report_error(line, "expected a non-empty .yhlpp path between '%' markers");
                 while (*cursor && *cursor != '\n') ++cursor;
                 continue;
             }
@@ -617,7 +617,7 @@ static Stmt *parse_block(Parser *p, bool stop_at_else, bool stop_at_brace) {
             if ((is_dodef || is_funemp) && (p->block_depth != 1 || p->class_depth != 0))
                 report_error(start.line, "dodef and funemp declarations are only allowed at the program's top level");
             if (!is_dodef && !is_funemp && p->dodef_depth == 0 && p->funemp_depth == 0 && p->class_depth == 0 && !p->header_library && !p->legacy_source)
-                report_error_at(start.line, start.column, "define is only allowed inside a dodef or funemp function, a class body, or a .hlypp header library");
+                report_error_at(start.line, start.column, "define is only allowed inside a dodef or funemp function, a class body, or a .yhlpp header library");
             Token name = *peek(p);
             if (!expect(p, T_NAME, "expected a procedure name")) {
                 stmt = NULL;
@@ -1588,10 +1588,10 @@ static Result execute(Stmt *stmt, Env *env) {
         }
         case S_INCLUDE: {
             Value path = evaluate(stmt->as.expression, env);
-            if (path.kind != V_STRING) { report_error(stmt->line, "!#libinc expects a quoted .hlypp path"); break; }
+            if (path.kind != V_STRING) { report_error(stmt->line, "!#libinc expects a quoted .yhlpp path"); break; }
             size_t path_length = strlen(path.as.string);
-            if (path_length <= 6 || strcmp(path.as.string + path_length - 6, ".hlypp") != 0) {
-                report_error(stmt->line, "!#libinc imports must name a .hlypp Header Library Y file");
+            if (path_length <= 6 || (strcmp(path.as.string + path_length - 6, ".yhlpp") != 0 && strcmp(path.as.string + path_length - 6, ".hlypp") != 0) {
+                report_error(stmt->line, "!#libinc imports must name a .yhlpp Header Library Y file");
                 break;
             }
             char *source = read_entire_file(path.as.string, NULL);
@@ -1604,8 +1604,8 @@ static Result execute(Stmt *stmt, Env *env) {
             const char *filename = strrchr(path, '/');
             filename = filename ? filename + 1 : path;
             size_t filename_length = strlen(filename);
-            if (filename_length <= 6 || strcmp(filename + filename_length - 6, ".hlypp") != 0) {
-                report_error(stmt->line, "embedded imports must name a .hlypp file");
+            if (filename_length <= 6 || (strcmp(filename + filename_length - 6, ".yhlpp") != 0 && strcmp(filename + filename_length - 6, ".hlypp") != 0) {
+                report_error(stmt->line, "embedded imports must name a .yhlpp file");
                 break;
             }
             char *library_name = copy_range(filename, filename_length - 6);
@@ -1626,7 +1626,7 @@ static Result execute(Stmt *stmt, Env *env) {
             const char *path = stmt->as.directive_path;
             size_t path_length = strlen(path);
             if (!y_import_enabled) { report_error(stmt->line, "!#yimport requires !#yenable = 1 first"); break; }
-            if (path_length <= 5 || strcmp(path + path_length - 5, ".ysrc") != 0) { report_error(stmt->line, "!#yimport must name a .ysrc Y_ source file"); break; }
+            if (path_length < 3 || (strcmp(path + path_length - 3, ".yf") != 0 && (path_length <= 5 || strcmp(path + path_length - 5, ".ysrc") != 0)) { report_error(stmt->line, "!#yimport must name a .ysrc Y_ source file"); break; }
             char *module_source = read_entire_file(path, NULL);
             if (module_source) { run_source(module_source, path, env); free(module_source); } else failed = true;
             break;
@@ -1723,8 +1723,8 @@ static bool run_source(const char *source, const char *path, Env *env) {
     const char *old_path = active_path; active_path = path;
     const char *old_source = active_source_text; active_source_text = source;
     size_t path_length = path ? strlen(path) : 0;
-    bool is_header_library = path && path_length >= 6 && strcmp(path + path_length - 6, ".hlypp") == 0;
-    bool is_legacy_source = path && path_length >= 5 && strcmp(path + path_length - 5, ".ysrc") == 0;
+    bool is_header_library = path && path_length >= 6 && (strcmp(path + path_length - 6, ".yhlpp") == 0 || strcmp(path + path_length - 6, ".hlypp") == 0);
+    bool is_legacy_source = path && ((path_length >= 3 && strcmp(path + path_length - 3, ".yf") == 0) || (path_length >= 5 && strcmp(path + path_length - 5, ".ysrc") == 0));
     Parser parser = { .path = path, .header_library = is_header_library, .legacy_source = is_legacy_source };
     tokenize(&parser, source);
     Stmt *program = failed ? NULL : parse_block(&parser, false, false);
@@ -2113,13 +2113,13 @@ static bool check_statement_imports(Stmt *stmt, unsigned depth, bool *y_enabled,
         if (stmt->kind == S_INCLUDE) {
             Expr *path_expr = stmt->as.expression;
             if (!path_expr || path_expr->kind != E_VALUE || path_expr->as.value.kind != V_STRING) {
-                report_error(stmt->line, "!#libinc expects a quoted .hlypp path");
+                report_error(stmt->line, "!#libinc expects a quoted .yhlpp path");
                 return false;
             }
             const char *path = path_expr->as.value.as.string;
             size_t length = strlen(path);
-            if (length <= 6 || strcmp(path + length - 6, ".hlypp") != 0) {
-                report_error(stmt->line, "!#libinc imports must name a .hlypp Header Library Y file");
+            if (length <= 6 || (strcmp(path + length - 6, ".yhlpp") != 0 && strcmp(path + length - 6, ".hlypp") != 0) {
+                report_error(stmt->line, "!#libinc imports must name a .yhlpp Header Library Y file");
                 return false;
             }
             char *library_source = read_entire_file(path, NULL);
@@ -2133,7 +2133,7 @@ static bool check_statement_imports(Stmt *stmt, unsigned depth, bool *y_enabled,
             const char *path = stmt->as.directive_path;
             size_t length = strlen(path);
             if (!*y_enabled) { report_error(stmt->line, "!#yimport requires !#yenable = 1 first"); return false; }
-            if (length <= 5 || strcmp(path + length - 5, ".ysrc") != 0) { report_error(stmt->line, "!#yimport must name a .ysrc Y_ source file"); return false; }
+            if (length < 3 || (strcmp(path + length - 3, ".yf") != 0 && (length <= 5 || strcmp(path + length - 5, ".ysrc") != 0)) { report_error(stmt->line, "!#yimport must name a .ysrc Y_ source file"); return false; }
             char *module_source = read_entire_file(path, NULL);
             if (!module_source) { failed = true; return false; }
             bool okay = check_source_recursive(module_source, path, depth + 1, entries);
@@ -2161,8 +2161,8 @@ static bool check_statement_imports(Stmt *stmt, unsigned depth, bool *y_enabled,
             const char *filename = strrchr(path, '/');
             filename = filename ? filename + 1 : path;
             size_t length = strlen(filename);
-            if (length <= 6 || strcmp(filename + length - 6, ".hlypp") != 0) {
-                report_error(stmt->line, "embedded imports must name a .hlypp file");
+            if (length <= 6 || (strcmp(filename + length - 6, ".yhlpp") != 0 && strcmp(filename + length - 6, ".hlypp") != 0) {
+                report_error(stmt->line, "embedded imports must name a .yhlpp file");
                 return false;
             }
             char *library_name = copy_range(filename, length - 6);
@@ -2202,7 +2202,7 @@ static bool check_source_recursive(const char *source, const char *path, unsigne
     active_path = path ? path : "<input>";
     active_source_text = source;
     size_t path_length = path ? strlen(path) : 0;
-    bool is_header_library = path && path_length >= 6 && strcmp(path + path_length - 6, ".hlypp") == 0;
+    bool is_header_library = path && path_length >= 6 && strcmp(path + path_length - 6, ".yhlpp") == 0;
     bool is_legacy_source = path && path_length >= 5 && strcmp(path + path_length - 5, ".ysrc") == 0;
     Parser parser = { .path = active_path, .header_library = is_header_library, .legacy_source = is_legacy_source };
     tokenize(&parser, source);
@@ -2225,7 +2225,7 @@ int ypp_runtime_check_file_ex(const char *path, int allow_external_calls) {
     active_path = path ? path : "<input>";
     if (!path) { report_error(1, "missing source path"); return 2; }
     size_t length = strlen(path);
-    if (length <= 6 || strcmp(path + length - 6, ".ysrpp") != 0) {
+    if (length < 5 || (strcmp(path + length - 5, ".yfpp") != 0 && (length <= 6 || strcmp(path + length - 6, ".ysrpp") != 0))) {
         report_error(1, "YPP source files must use the .ysrpp extension");
         return 2;
     }
