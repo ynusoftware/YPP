@@ -26,7 +26,7 @@ if [ -z "$expected" ]; then
 fi
 
 LLVM_CLANGXX="$wrapper" GYPP_CAPTURE_IR="$capture" \
-    ./gy++ tests/native/hello.ysrpp -O2 -o build/target-triple-native >"$log" 2>&1
+    ./gy++ tests/native/hello.yfpp -O2 -o build/target-triple-native >"$log" 2>&1
 grep -Fqx "target triple = \"$expected\"" "$capture"
 if grep -F "overriding the module target triple" "$log" >/dev/null; then
     cat "$log" >&2
@@ -37,7 +37,7 @@ fi
 
 # The runtime compatibility IR path must carry the same explicit target.
 LLVM_CLANGXX="$wrapper" GYPP_CAPTURE_IR="$capture" \
-    ./gy++ examples/hello.ysrpp -O2 -o build/target-triple-fallback >"$log" 2>&1
+    ./gy++ examples/hello.yfpp -O2 -o build/target-triple-fallback >"$log" 2>&1
 grep -Fqx "target triple = \"$expected\"" "$capture"
 if grep -F "overriding the module target triple" "$log" >/dev/null; then
     cat "$log" >&2
@@ -45,7 +45,7 @@ if grep -F "overriding the module target triple" "$log" >/dev/null; then
     exit 1
 fi
 ./build/target-triple-fallback > build/target-triple-fallback.out
-./ylang++ examples/hello.ysrpp > build/target-triple-interpreted.out
+./ylang++ examples/hello.yfpp > build/target-triple-interpreted.out
 diff -u build/target-triple-interpreted.out build/target-triple-fallback.out
 
 echo "LLVM target triple matches the selected Clang target: $expected"
