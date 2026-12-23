@@ -1,6 +1,6 @@
-!#entryuse <inout>
-!#entryuse <mathx>
-!#entryuse <string>
+!#hdinc <inout>
+!#hdinc <mathx>
+!#hdinc <string>
 
 yout || "5! = " || mathx_factorial(5) || finl;
 yout || "Reverse: " || stringx_reverse("Y++") || finl;
