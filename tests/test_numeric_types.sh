@@ -4,7 +4,7 @@ root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-cat >"$tmp/numeric-types.ysrpp" <<'EOF'
+cat >"$tmp/numeric-types.yfpp" <<'EOF'
 !#entryuse <inout>
 !#entryuse <extlib>
 dodef main() {
@@ -19,13 +19,13 @@ dodef main() {
 }
 EOF
 expected=$(printf '3\n2.5\n1\n2\n3')
-"$root/ylang++" "$tmp/numeric-types.ysrpp" >"$tmp/interpreter.out"
+"$root/ylang++" "$tmp/numeric-types.yfpp" >"$tmp/interpreter.out"
 test "$(cat "$tmp/interpreter.out")" = "$expected"
-"$root/gy++" "$tmp/numeric-types.ysrpp" -o "$tmp/numeric-types-native"
+"$root/gy++" "$tmp/numeric-types.yfpp" -o "$tmp/numeric-types-native"
 "$tmp/numeric-types-native" >"$tmp/native.out"
 test "$(cat "$tmp/native.out")" = "$expected"
 
-cat >"$tmp/decimal-loop.ysrpp" <<'EOF'
+cat >"$tmp/decimal-loop.yfpp" <<'EOF'
 !#entryuse <inout>
 !#entryuse <extlib>
 dodef main() {
@@ -36,9 +36,9 @@ dodef main() {
 }
 EOF
 decimal_expected=$(printf '0.5\n1\n1.5')
-"$root/ylang++" "$tmp/decimal-loop.ysrpp" >"$tmp/decimal-interpreter.out"
+"$root/ylang++" "$tmp/decimal-loop.yfpp" >"$tmp/decimal-interpreter.out"
 test "$(cat "$tmp/decimal-interpreter.out")" = "$decimal_expected"
-"$root/gy++" "$tmp/decimal-loop.ysrpp" -o "$tmp/decimal-native"
+"$root/gy++" "$tmp/decimal-loop.yfpp" -o "$tmp/decimal-native"
 "$tmp/decimal-native" >"$tmp/decimal-native.out"
 test "$(cat "$tmp/decimal-native.out")" = "$decimal_expected"
 
