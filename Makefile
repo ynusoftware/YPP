@@ -36,7 +36,7 @@ dep:
 
 .PHONY: all clean libraries help test-runtime-install test-diagnostics test-ypp-identity test-funemp test-braces test-entry-validation test-undefined-names test-extlib test-target-triple test-math-entry test-defer test-numeric-types test-unused-variable-warnings FORCE install install-runtime
 .DEFAULT_GOAL := all
-HLYPP_FILES := $(shell find std -type f -name '*.hlypp' -not -path '*/.git/*' -not -path '*/build/*' 2>/dev/null | LC_ALL=C sort)
+HLYPP_FILES := $(shell find std -type f \( -name '*.yhlpp' -o -name '*.hlypp' \) -not -path '*/.git/*' -not -path '*/build/*' 2>/dev/null | LC_ALL=C sort)
 BUILD_DIR := build
 EMBEDDER := $(BUILD_DIR)/embed_hlypp
 EMBEDDED_SOURCE := $(BUILD_DIR)/embedded_libraries.c
