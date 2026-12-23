@@ -174,10 +174,10 @@ YXX is experimental. It does not claim C++ language compatibility, static type c
 
 ## Y++ syntax entries
 
-Every entry-provided operation uses the \`ytd::\` prefix.
+Every entry-provided operation uses the `ytd::` prefix.
 
-- \`!#hdinc <inout>\` enables \`ytd::yout\`, \`ytd::yin\`, and \`ytd::lineread\`.
-- \`!#hdinc <filsv>\` enables \`ytd::filsv || filename;\` to create an empty file. Add a second stream segment to write a variable or expression: \`ytd::filsv || filename.txt || contents;\`.
-- \`!#hdinc <err>\` enables \`ytd::yerr\` to write to standard error.
+- `!#hdinc <inout>` enables `ytd::yout`, `ytd::yin`, and `ytd::lineread`.
+- `!#hdinc <filsv>` enables `ytd::filsv || filename;` to create an empty file. Add a second stream segment to write a variable or expression: `ytd::filsv || filename.txt || contents;`.
+- `!#hdinc <err>` enables `ytd::yerr` to write to standard error.
 
-\`ytd::yerr\` only prints the message. It does not change the process status or stop execution; use \`stat 1;\` explicitly to return failure and \`stat 0;\` for success. Existing unqualified stream spellings remain accepted for compatibility.
+`ytd::yerr` only prints the message. It does not change the process status or stop execution; use `stat 1;` explicitly to return failure and `stat 0;` for success. Existing unqualified stream spellings remain accepted for compatibility.
