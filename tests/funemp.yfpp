@@ -1,5 +1,5 @@
 !#entryuse <inout>
-!#libinc "tests/funemp_header.hlypp"
+!#libinc "tests/funemp_header.yhlpp"
 
 funemp main() {
     define local_helper() {
