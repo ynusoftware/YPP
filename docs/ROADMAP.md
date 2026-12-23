@@ -5,7 +5,7 @@ YPP is a hybrid C/C++ implementation. The interpreter semantics are ported from 
 | Capability | Status |
 |---|---|
 | Makefile and CMake builds | Implemented |
-| Automatic .hlypp embedding | Implemented |
+| Automatic .yhlpp embedding | Implemented |
 | Lexer and token inspection | Implemented (C++ tooling lexer) |
 | Recursive-descent language parser | Implemented in C runtime |
 | Tree-walk execution and expression evaluation | Implemented |
@@ -17,7 +17,7 @@ YPP is a hybrid C/C++ implementation. The interpreter semantics are ported from 
 | writescrn >^, errstate <^ | Implemented |
 | !$name and braced custom names | Implemented |
 | !#inptype(...) | Implemented |
-| Embedded and external .hlypp imports | Implemented |
+| Embedded and external .yhlpp imports | Implemented |
 | External .yaq Adequits | Implemented |
 | Checked memory operations | Implemented |
 | Math, geometry, string, conversion and predicate built-ins | Implemented |
