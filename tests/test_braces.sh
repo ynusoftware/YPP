@@ -3,11 +3,11 @@ set -eu
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-./ylang++ --check tests/braces.ysrpp
-output="$(./ylang++ tests/braces.ysrpp)"
+./ylang++ --check tests/braces.yfpp
+output="$(./ylang++ tests/braces.yfpp)"
 test "$output" = "3"
 
-./gy++ tests/braces.ysrpp -o build/braces-native
+./gy++ tests/braces.yfpp -o build/braces-native
 native_output="$(./build/braces-native)"
 test "$native_output" = "3"
 
@@ -21,17 +21,17 @@ check_rejected() {
     grep -q "$message" "$tmp/check.log"
 }
 
-check_rejected tests/invalid_unbraced_function.ysrpp "modern Y++ functions require braces"
-check_rejected tests/invalid_unbraced_when.ysrpp "use braces instead of doit/done"
-check_rejected tests/invalid_unbraced_loop.ysrpp "use braces instead of execute/done"
-check_rejected tests/invalid_unbraced_header.ysrpp "modern Y++ functions require braces"
-grep -q "invalid_unbraced_header.hlypp:1: error:" "$tmp/check.log"
+check_rejected tests/invalid_unbraced_function.yfpp "modern Y++ functions require braces"
+check_rejected tests/invalid_unbraced_when.yfpp "use braces instead of doit/done"
+check_rejected tests/invalid_unbraced_loop.yfpp "use braces instead of execute/done"
+check_rejected tests/invalid_unbraced_header.yfpp "modern Y++ functions require braces"
+grep -q "invalid_unbraced_header.yhlpp:1: error:" "$tmp/check.log"
 grep -q "| define old_header_helper()" "$tmp/check.log"
 grep -q "| *\\^" "$tmp/check.log"
-./ylang++ --check tests/invalid_missing_function_semicolon.ysrpp
-check_rejected tests/invalid_missing_when_semicolon.ysrpp "expected ';' after when block"
+./ylang++ --check tests/invalid_missing_function_semicolon.yfpp
+check_rejected tests/invalid_missing_when_semicolon.yfpp "expected ';' after when block"
 
-cat >"$tmp/nested-blocks.ysrpp" <<'EOF'
+cat >"$tmp/nested-blocks.yfpp" <<'EOF'
 !#entryuse <inout>
 dodef main() {
     when yes {
@@ -46,29 +46,29 @@ dodef main() {
     stat 0;
 }
 EOF
-./ylang++ --check "$tmp/nested-blocks.ysrpp"
-./gy++ "$tmp/nested-blocks.ysrpp" -o build/nested-blocks-native
+./ylang++ --check "$tmp/nested-blocks.yfpp"
+./gy++ "$tmp/nested-blocks.yfpp" -o build/nested-blocks-native
 native_nested_output="$(./build/nested-blocks-native)"
 test "$native_nested_output" = "$(printf 'nested-ok\nhelper-ok')"
 
-cat >"$tmp/missing-nested-semicolon.ysrpp" <<'EOF'
+cat >"$tmp/missing-nested-semicolon.yfpp" <<'EOF'
 funemp main() {
     when yes {
         stat 0;
     }
 }
 EOF
-if ./ylang++ --check "$tmp/missing-nested-semicolon.ysrpp" >"$tmp/missing-nested.log" 2>&1; then
+if ./ylang++ --check "$tmp/missing-nested-semicolon.yfpp" >"$tmp/missing-nested.log" 2>&1; then
     echo "accepted a nested function block without its required semicolon" >&2
     exit 1
 fi
 grep -q "expected ';' after when block inside a function" "$tmp/missing-nested.log"
 
-cat >"$tmp/top-level-blocks.ysrpp" <<'EOF'
+cat >"$tmp/top-level-blocks.yfpp" <<'EOF'
 when yes {
     stash outside = 1;
 }
 EOF
-./ylang++ --check "$tmp/top-level-blocks.ysrpp"
+./ylang++ --check "$tmp/top-level-blocks.yfpp"
 
 echo "Y++ function-scoped block semicolons: ok"
