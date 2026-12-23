@@ -4,7 +4,7 @@ root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-cat >"$tmp/main.ysrpp" <<'EOF'
+cat >"$tmp/main.yfpp" <<'EOF'
 !#entryuse <inout>
 !#entryuse <extlib>
 dodef main() {
@@ -13,7 +13,7 @@ dodef main() {
 }
 EOF
 
-cat >"$tmp/loop.ysrpp" <<'EOF'
+cat >"$tmp/loop.yfpp" <<'EOF'
 !#entryuse <inout>
 !#entryuse <extlib>
 funemp mainlp() {
@@ -24,8 +24,8 @@ funemp mainlp() {
 }
 EOF
 
-"$root/gy++" --xx-warn-all --xx-warn-extra -O2 -c "$tmp/main.ysrpp" -o "$tmp/main.ysro"
-"$root/gy++" --xx-warn-all --xx-warn-extra -O2 -c "$tmp/loop.ysrpp" -o "$tmp/loop.ysro"
+"$root/gy++" --xx-warn-all --xx-warn-extra -O2 -c "$tmp/main.yfpp" -o "$tmp/main.ysro"
+"$root/gy++" --xx-warn-all --xx-warn-extra -O2 -c "$tmp/loop.yfpp" -o "$tmp/loop.ysro"
 "$root/gy++" --xx-warn-all --xx-warn-extra -O2 -o "$tmp/multifile" "$tmp/main.ysro" "$tmp/loop.ysro"
 "$tmp/multifile" >"$tmp/output"
 expected=$(printf '3\n4\n5')
