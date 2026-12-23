@@ -4,12 +4,12 @@ Y++ can import a Y_ source module with the opt-in directives:
 
 ```ysrpp
 !#yenable = 1
-!#yimport "math.ysrc"
+!#yimport "math.yf"
 
 writescrn >^ square(9)
 ```
 
-The imported file must use the `.ysrc` extension. Its procedure definitions are loaded into the same Y++ runtime environment, so Y++ code can call those procedures directly and receive their returned values.
+The imported file must use the `.yf` extension. Its procedure definitions are loaded into the same Y++ runtime environment, so Y++ code can call those procedures directly and receive their returned values.
 
 ## Compatibility
 
