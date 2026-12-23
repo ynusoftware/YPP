@@ -2,7 +2,7 @@
 set -eu
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-cat > "$tmp/nll-aliases.ysrpp" <<'EOF'
+cat > "$tmp/nll-aliases.yfpp" <<'EOF'
 !#entryuse <inout>
 nllfunc greet() {
     ytd::yout || "nllfunc-ok" || finl;
@@ -14,11 +14,11 @@ dodef main() {
     stat 0;
 };
 EOF
-./ylang++ --check "$tmp/nll-aliases.ysrpp"
-output="$(./ylang++ "$tmp/nll-aliases.ysrpp")"
+./ylang++ --check "$tmp/nll-aliases.yfpp"
+output="$(./ylang++ "$tmp/nll-aliases.yfpp")"
 printf '%s\n' "$output" | grep -qx 'nllfunc-ok'
 printf '%s\n' "$output" | grep -qx 'void'
-./gy++ "$tmp/nll-aliases.ysrpp" -o "$tmp/nll-aliases"
+./gy++ "$tmp/nll-aliases.yfpp" -o "$tmp/nll-aliases"
 output="$("$tmp/nll-aliases")"
 printf '%s\n' "$output" | grep -qx 'nllfunc-ok'
 printf '%s\n' "$output" | grep -qx 'void'
