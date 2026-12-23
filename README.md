@@ -59,7 +59,7 @@ Run `make test-native` to exercise native code generation, object emission, and 
 Y++ adds its own stream-oriented I/O and process-status syntax rather than copying the C++ stream spellings:
 
 ~~~text
-!#entryuse <inout>
+!#hdinc <inout>
 
 dodef main() {
     ytd::yout || "Hello, world!" || finl;
@@ -67,9 +67,9 @@ dodef main() {
 };
 ~~~
 
-`!#entryuse <inout>` activates the I/O entry package, `ytd::yout || value || finl` writes a line, omitting `finl` leaves the cursor on the same line, `ytd::yin` reads input with an optional prompt, and `stat` sets an integer process exit status from 0 to 255. Top-level value-returning functions are declared with `dodef`; no-value functions use `funemp` or its `nllfunc` alias, like C++ `void`. A top-level `dodef main()` or `funemp main()` is automatically invoked after imports and top-level initialization. `define` declares a nested helper inside either function, a class method, or a file-scope helper in a `.yhlpp` header library. A `funemp` function may use `give;` for an early exit but cannot return a value. See [the grammar guide](docs/GRAMMAR.md) for the mandatory brace rules.
+`!#hdinc <inout>` activates the I/O entry package, `ytd::yout || value || finl` writes a line, omitting `finl` leaves the cursor on the same line, `ytd::yin` reads input with an optional prompt, and `stat` sets an integer process exit status from 0 to 255. Top-level value-returning functions are declared with `dodef`; no-value functions use `funemp` or its `nllfunc` alias, like C++ `void`. A top-level `dodef main()` or `funemp main()` is automatically invoked after imports and top-level initialization. `define` declares a nested helper inside either function, a class method, or a file-scope helper in a `.yhlpp` header library. A `funemp` function may use `give;` for an early exit but cannot return a value. See [the grammar guide](docs/GRAMMAR.md) for the mandatory brace rules.
 
-Y++ also exposes embedded standard libraries through `!#entryuse`: `core`, `math`, `mathx`, `string`, `strings`, `stringx`, `convert` (or `conversion`), `logic`, `geometry`, `geometry3d`, `physics`, `statistics`, `testing`, and `validation`. These load the matching embedded `.yhlpp` helpers into the current program environment. `string` loads both string helper libraries. See [the entry package example](examples/entryuse.yfpp).
+Y++ also exposes embedded standard libraries through `!#hdinc`: `core`, `math`, `mathx`, `string`, `strings`, `stringx`, `convert` (or `conversion`), `logic`, `geometry`, `geometry3d`, `physics`, `statistics`, `testing`, and `validation`. These load the matching embedded `.yhlpp` helpers into the current program environment. `string` loads both string helper libraries. See [the entry package example](examples/entryuse.yfpp).
 
 ## Classes and objects
 
@@ -105,7 +105,7 @@ The Y_ interpreter core has been ported into YXX's C runtime and linked into a C
 - Custom variables using !$name and braced custom names.
 - Stream input with `yin || variable ||` and optional prompts with `yin || "prompt" || variable ||`.
 - Input capture with `lineread(yin || variable;)`, which stores the input in the named variable for later use by `yout`.
-- Embedded !#inclib %path.yhlpp%, external !#libinc "path.yhlpp", and external !#adeq "path.yaq" imports.
+- Unified `!#hdinc` imports: `<name>` activates an entry package, `%path.yhlpp%` loads an embedded library, and `"path.yhlpp"` loads an external library. `!#adeq` remains the external Adequit directive.
 - Checked byte buffers using memdesig, memread, and memwrite (up to 16 MiB).
 - Y_'s math, geometry, numeric conversion, predicates, aggregation, and string built-ins.
 - A persistent interactive prompt when ylang++ is run without a source file.
@@ -161,7 +161,7 @@ This is a host-function ABI bridge, not a general C++ header parser or automatic
 
 ## Library behavior
 
-!#inclib %std/math.yhlpp% resolves the embedded library by its filename (math) and executes it in the caller's environment. !#libinc "std/strings.yhlpp" reads an external .yhlpp file and executes it in the current environment. .yhlpp replaces .hly for YXX; .yaq remains the external Adequit extension.
+!#hdinc %std/math.yhlpp% resolves the embedded library by its filename (math) and executes it in the caller's environment. !#hdinc "std/strings.yhlpp" reads an external .yhlpp file and executes it in the current environment. .yhlpp replaces .hly for YXX; .yaq remains the external Adequit extension.
 
 ## Examples and tests
 
@@ -174,10 +174,10 @@ YXX is experimental. It does not claim C++ language compatibility, static type c
 
 ## Y++ syntax entries
 
-Every entry-provided operation uses the \`ytd::\` prefix.
+Every entry-provided operation uses the `ytd::` prefix.
 
-- \`!#entryuse <inout>\` enables \`ytd::yout\`, \`ytd::yin\`, and \`ytd::lineread\`.
-- \`!#entryuse <filsv>\` enables \`ytd::filsv || filename;\` to create an empty file. Add a second stream segment to write a variable or expression: \`ytd::filsv || filename.txt || contents;\`.
-- \`!#entryuse <err>\` enables \`ytd::yerr\` to write to standard error.
+- `!#hdinc <inout>` enables `ytd::yout`, `ytd::yin`, and `ytd::lineread`.
+- `!#hdinc <filsv>` enables `ytd::filsv || filename;` to create an empty file. Add a second stream segment to write a variable or expression: `ytd::filsv || filename.txt || contents;`.
+- `!#hdinc <err>` enables `ytd::yerr` to write to standard error.
 
-\`ytd::yerr\` only prints the message. It does not change the process status or stop execution; use \`stat 1;\` explicitly to return failure and \`stat 0;\` for success. Existing unqualified stream spellings remain accepted for compatibility.
+`ytd::yerr` only prints the message. It does not change the process status or stop execution; use `stat 1;` explicitly to return failure and `stat 0;` for success. Existing unqualified stream spellings remain accepted for compatibility.

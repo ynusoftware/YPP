@@ -5,8 +5,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 cat >"$tmp/timeo.yfpp" <<'EOF'
-!#entryuse <extlib>
-!#entryuse <inout>
+!#hdinc <extlib>
+!#hdinc <inout>
 
 funemp pausebriefly() {
     ytd::yout || "before" || finl;
@@ -39,13 +39,13 @@ dodef main() {
 };
 EOF
 if "$root/gy++" -c "$tmp/missing-entry.yfpp" -o "$tmp/missing.ysro" >"$tmp/missing.log" 2>&1; then
-    echo "gy++ accepted ytd::timeo without !#entryuse <extlib>" >&2
+    echo "gy++ accepted ytd::timeo without !#hdinc <extlib>" >&2
     exit 1
 fi
-grep -q "ytd::timeo requires !#entryuse <extlib>" "$tmp/missing.log"
+grep -q "ytd::timeo requires !#hdinc <extlib>" "$tmp/missing.log"
 
 cat >"$tmp/negative.yfpp" <<'EOF'
-!#entryuse <extlib>
+!#hdinc <extlib>
 dodef main() {
     ytd::timeo || -1;
 };
@@ -56,8 +56,8 @@ if "$root/ylang++" "$tmp/negative.yfpp" >"$tmp/negative.out" 2>"$tmp/negative.lo
 fi
 grep -q "duration from 0 to 86400 seconds" "$tmp/negative.log"
 cat >"$tmp/lpdo.yfpp" <<'EOF'
-!#entryuse <extlib>
-!#entryuse <inout>
+!#hdinc <extlib>
+!#hdinc <inout>
 dodef main() {
     lpdo (stash t = 1; t < 4; t = t + 1) {
         ytd::yout || t || finl;
@@ -80,8 +80,8 @@ dodef main() {
 }
 EOF
 if "$root/gy++" -c "$tmp/lpdo-missing-entry.yfpp" -o "$tmp/lpdo-missing.ysro" >"$tmp/lpdo-missing.log" 2>&1; then
-    echo "gy++ accepted lpdo without !#entryuse <extlib>" >&2
+    echo "gy++ accepted lpdo without !#hdinc <extlib>" >&2
     exit 1
 fi
-grep -q "lpdo requires !#entryuse <extlib>" "$tmp/lpdo-missing.log"
+grep -q "lpdo requires !#hdinc <extlib>" "$tmp/lpdo-missing.log"
 echo "Y++ extlib entry (timeo and lpdo; interpreter, gy++, entry validation): ok"

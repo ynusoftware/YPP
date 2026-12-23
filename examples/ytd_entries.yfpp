@@ -1,6 +1,6 @@
-!#entryuse <filsv>
-!#entryuse <inout>
-!#entryuse <err>
+!#hdinc <filsv>
+!#hdinc <inout>
+!#hdinc <err>
 
 dodef main() {
     stash contents = "Saved from Y++";

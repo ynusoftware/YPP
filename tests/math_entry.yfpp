@@ -1,5 +1,5 @@
-!#entryuse <inout>
-!#entryuse <math>
+!#hdinc <inout>
+!#hdinc <math>
 
 dodef main() {
     ytd::yout || math_distance2d(0, 0, 3, 4) || finl;

@@ -1,4 +1,4 @@
-!#entryuse <inout>
+!#hdinc <inout>
 
 stash name;
 stash age;

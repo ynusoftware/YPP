@@ -311,9 +311,9 @@ static void tokenize(Parser *parser, const char *source) {
                 add_token(parser, token);
                 continue;
             }
-            if (directive_length == 8 && strncmp(start, "entryuse", 8) == 0) {
+            if ((directive_length == 8 && strncmp(start, "entryuse", 8) == 0) || (directive_length == 5 && strncmp(start, "hdinc", 5) == 0 && cursor[strspn(cursor, " \t")] == '<')) {
                 while (*cursor == ' ' || *cursor == '\t') ++cursor;
-                if (*cursor++ != '<') { report_error(line, "expected '<entry-name>' after !#entryuse"); while (*cursor && *cursor != '\n') ++cursor; continue; }
+                if (*cursor++ != '<') { report_error(line, "expected '<entry-name>' after !#hdinc"); while (*cursor && *cursor != '\n') ++cursor; continue; }
                 const char *entry_start = cursor;
                 while (is_name_char(*cursor)) ++cursor;
                 size_t entry_length = (size_t)(cursor - entry_start);
@@ -336,7 +336,7 @@ static void tokenize(Parser *parser, const char *source) {
                 if (*cursor != '\"' || cursor == path_start) { report_error(line, "expected a non-empty .ysrc path after !#yimport"); while (*cursor && *cursor != '\n') ++cursor; continue; }
                 token.kind = T_YIMPORT; token.text = copy_range(path_start, (size_t)(cursor - path_start)); ++cursor; add_token(parser, token); continue;
             }
-            if (directive_length == 6 && strncmp(start, "libinc", 6) == 0) {
+            if ((directive_length == 6 && strncmp(start, "libinc", 6) == 0) || (directive_length == 5 && strncmp(start, "hdinc", 5) == 0 && cursor[strspn(cursor, " \t")] == '"' )) {
                 token.kind = T_LIBINC;
                 token.text = copy_range(start, directive_length);
                 add_token(parser, token);
@@ -359,8 +359,8 @@ static void tokenize(Parser *parser, const char *source) {
                 add_token(parser, token);
                 continue;
             }
-            if (directive_length != 6 || strncmp(start, "inclib", 6) != 0) {
-                report_error(line, "unknown directive; expected !#libinc, !#adeq, or !#inclib");
+            if (!((directive_length == 6 && strncmp(start, "inclib", 6) == 0) || (directive_length == 5 && strncmp(start, "hdinc", 5) == 0))) {
+                report_error(line, "unknown directive; expected !#hdinc or !#adeq");
                 while (*cursor && *cursor != '\n') ++cursor;
                 continue;
             }
@@ -1511,17 +1511,17 @@ static Result execute(Stmt *stmt, Env *env) {
             break;
         case S_OUTPUT: write_value(stdout, evaluate(stmt->as.expression, env)); fputc('\n', stdout); break;
         case S_STREAM_OUTPUT:
-            if (!inout_enabled) { report_error_at(stmt->line, stmt->column, "ytd::yout requires !#entryuse <inout>"); break; }
+            if (!inout_enabled) { report_error_at(stmt->line, stmt->column, "ytd::yout requires !#hdinc <inout>"); break; }
             for (size_t i = 0; i < stmt->as.stream_output.count; ++i) write_value(stdout, evaluate(stmt->as.stream_output.values[i], env));
             if (stmt->as.stream_output.newline) fputc('\n', stdout);
             break;
         case S_STREAM_ERROR:
-            if (!err_enabled) { report_error_at(stmt->line, stmt->column, "ytd::yerr requires !#entryuse <err>"); break; }
+            if (!err_enabled) { report_error_at(stmt->line, stmt->column, "ytd::yerr requires !#hdinc <err>"); break; }
             for (size_t i = 0; i < stmt->as.stream_output.count; ++i) write_value(stderr, evaluate(stmt->as.stream_output.values[i], env));
             if (stmt->as.stream_output.newline) fputc('\n', stderr);
             break;
         case S_TIMEO: {
-            if (!extlib_enabled) { report_error_at(stmt->line, stmt->column, "ytd::timeo requires !#entryuse <extlib>"); break; }
+            if (!extlib_enabled) { report_error_at(stmt->line, stmt->column, "ytd::timeo requires !#hdinc <extlib>"); break; }
             Value duration_value = evaluate(stmt->as.expression, env);
             double seconds;
             if (!number_value(duration_value, &seconds, stmt->line)) break;
@@ -1544,7 +1544,7 @@ static Result execute(Stmt *stmt, Env *env) {
             break;
         }
         case S_FILE_SAVE: {
-            if (!filsv_enabled) { report_error_at(stmt->line, stmt->column, "ytd::filsv requires !#entryuse <filsv>"); break; }
+            if (!filsv_enabled) { report_error_at(stmt->line, stmt->column, "ytd::filsv requires !#hdinc <filsv>"); break; }
             FILE *file = fopen(stmt->as.file_save.path, "wb");
             if (!file) { char message[512]; snprintf(message, sizeof(message), "cannot create file '%s': %s", stmt->as.file_save.path, strerror(errno)); report_error(stmt->line, message); break; }
             if (stmt->as.file_save.has_contents) write_value(file, evaluate(stmt->as.file_save.contents, env));
@@ -1552,7 +1552,7 @@ static Result execute(Stmt *stmt, Env *env) {
             break;
         }
         case S_STREAM_INPUT: {
-            if (!inout_enabled) { report_error_at(stmt->line, stmt->column, "yin requires !#entryuse <inout>"); break; }
+            if (!inout_enabled) { report_error_at(stmt->line, stmt->column, "yin requires !#hdinc <inout>"); break; }
             if (stmt->as.stream_input.prompt) {
                 Value prompt = evaluate(stmt->as.stream_input.prompt, env);
                 if (prompt.kind != V_STRING) { report_error(stmt->line, "yin prompt must evaluate to a string"); break; }
@@ -1588,10 +1588,10 @@ static Result execute(Stmt *stmt, Env *env) {
         }
         case S_INCLUDE: {
             Value path = evaluate(stmt->as.expression, env);
-            if (path.kind != V_STRING) { report_error(stmt->line, "!#libinc expects a quoted .yhlpp path"); break; }
+            if (path.kind != V_STRING) { report_error(stmt->line, "!#hdinc expects a quoted .yhlpp path"); break; }
             size_t path_length = strlen(path.as.string);
             if (path_length <= 6 || (strcmp(path.as.string + path_length - 6, ".yhlpp") != 0 && strcmp(path.as.string + path_length - 6, ".hlypp") != 0)) {
-                report_error(stmt->line, "!#libinc imports must name a .yhlpp Header Library Y file");
+                report_error(stmt->line, "!#hdinc imports must name a .yhlpp Header Library Y file");
                 break;
             }
             char *source = read_entire_file(path.as.string, NULL);
@@ -1675,7 +1675,7 @@ static Result execute(Stmt *stmt, Env *env) {
         case S_BREAK: return (Result){ .broke = true };
         case S_IF: return execute_list(truthy(evaluate(stmt->as.conditional.condition, env)) ? stmt->as.conditional.yes : stmt->as.conditional.no, env);
         case S_LPDO: {
-            if (!extlib_enabled) { report_error_at(stmt->line, stmt->column, "lpdo requires !#entryuse <extlib>"); break; }
+            if (!extlib_enabled) { report_error_at(stmt->line, stmt->column, "lpdo requires !#hdinc <extlib>"); break; }
             Result initialized = execute(stmt->as.lpdo.init, env);
             if (initialized.returned || initialized.broke) return initialized;
             size_t iterations = 0;
@@ -2087,39 +2087,39 @@ static bool check_statement_imports(Stmt *stmt, unsigned depth, bool *y_enabled,
 
     for (; stmt && !failed; stmt = stmt->next) {
         if (stmt->kind == S_STREAM_OUTPUT && !entries->inout) {
-            report_error_at(stmt->line, stmt->column, "ytd::yout requires !#entryuse <inout>");
+            report_error_at(stmt->line, stmt->column, "ytd::yout requires !#hdinc <inout>");
             return false;
         }
         if (stmt->kind == S_STREAM_INPUT && !entries->inout) {
-            report_error_at(stmt->line, stmt->column, "yin requires !#entryuse <inout>");
+            report_error_at(stmt->line, stmt->column, "yin requires !#hdinc <inout>");
             return false;
         }
         if (stmt->kind == S_STREAM_ERROR && !entries->err) {
-            report_error_at(stmt->line, stmt->column, "ytd::yerr requires !#entryuse <err>");
+            report_error_at(stmt->line, stmt->column, "ytd::yerr requires !#hdinc <err>");
             return false;
         }
         if (stmt->kind == S_FILE_SAVE && !entries->filsv) {
-            report_error_at(stmt->line, stmt->column, "ytd::filsv requires !#entryuse <filsv>");
+            report_error_at(stmt->line, stmt->column, "ytd::filsv requires !#hdinc <filsv>");
             return false;
         }
         if (stmt->kind == S_TIMEO && !entries->extlib) {
-            report_error_at(stmt->line, stmt->column, "ytd::timeo requires !#entryuse <extlib>");
+            report_error_at(stmt->line, stmt->column, "ytd::timeo requires !#hdinc <extlib>");
             return false;
         }
         if (stmt->kind == S_LPDO && !entries->extlib) {
-            report_error_at(stmt->line, stmt->column, "lpdo requires !#entryuse <extlib>");
+            report_error_at(stmt->line, stmt->column, "lpdo requires !#hdinc <extlib>");
             return false;
         }
         if (stmt->kind == S_INCLUDE) {
             Expr *path_expr = stmt->as.expression;
             if (!path_expr || path_expr->kind != E_VALUE || path_expr->as.value.kind != V_STRING) {
-                report_error(stmt->line, "!#libinc expects a quoted .yhlpp path");
+                report_error(stmt->line, "!#hdinc expects a quoted .yhlpp path");
                 return false;
             }
             const char *path = path_expr->as.value.as.string;
             size_t length = strlen(path);
             if (length <= 6 || (strcmp(path + length - 6, ".yhlpp") != 0 && strcmp(path + length - 6, ".hlypp") != 0)) {
-                report_error(stmt->line, "!#libinc imports must name a .yhlpp Header Library Y file");
+                report_error(stmt->line, "!#hdinc imports must name a .yhlpp Header Library Y file");
                 return false;
             }
             char *library_source = read_entire_file(path, NULL);

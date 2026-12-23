@@ -14,7 +14,7 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
     test "$(cat main.txt)" = 'Saved from Y++'
 )
 cat >"$tmp/error.yfpp" <<'EOF'
-!#entryuse <err>
+!#hdinc <err>
 dodef main() {
     ytd::yerr || "failure";
     stat 1;
@@ -30,7 +30,7 @@ echo "Y++ ytd entries (filsv, inout, err, explicit status): ok"
 
 # lineread is a standalone capture construct; only the nested input stream is ytd::-qualified.
 cat >"$tmp/lineread.yfpp" <<'EOF'
-!#entryuse <inout>
+!#hdinc <inout>
 dodef main() {
     lineread(ytd::yin || "What is your name?: " || name;);
     ytd::yout || "Hello, " || name || finl;
