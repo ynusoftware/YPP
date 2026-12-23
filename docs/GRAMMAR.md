@@ -1,6 +1,6 @@
 # Y++ language syntax
 
-Y++ is the C++-inspired member of the Y language family. It shares selected Y_ vocabulary, but has its own stream syntax, entry packages, and runtime conventions. Source programs use .ysrpp; Header Library Y++ modules use .hlypp.
+Y++ is the C++-inspired member of the Y language family. It shares selected Y_ vocabulary, but has its own stream syntax, entry packages, and runtime conventions. Source programs use .yfpp; Header Library Y++ modules use .yhlpp.
 
 ## Program entry and I/O
 
@@ -66,7 +66,7 @@ stash value = memread(!$buffer, index)
 
 `defer expression;` schedules an expression (normally a cleanup function call) for the end of the current function invocation. Deferred expressions run in last-in, first-out order and still run when the function exits early with `give;` or `give expression;`. A function's deferred cleanups run after its body returns; defers registered by a cleanup function are also drained before that cleanup completes. `defer` is function-scoped, not block-scoped, and is not a substitute for deterministic object destructors or full RAII.
 
-Within `dodef`, `define`, and `funemp` function bodies, nested control-flow blocks (`when`, `else`, `repeatwhile`, and `lpdo`) must end with a semicolon immediately after their closing brace: `};`. Function declaration closing braces do not require a semicolon. Blocks outside those function bodies do not require this semicolon. In a conditional inside a function, write `}; else {`. Brace-free `doit`/`execute`/`done` blocks are syntax errors. Legacy `.ysrc` block syntax remains unchanged. Ordinary statements may be separated by newlines or semicolons. `##` begins a line comment. `give` returns from the current function; `escape` exits the nearest active loop. Top-level value-returning functions use `dodef`; no-value functions use `funemp`, which behaves like C++ `void`. `funemp` functions may use `give;` to exit early, but `give expression;` is rejected. A `define` helper may only be declared inside a `dodef` or `funemp` function and is local to that function invocation. Class methods and constructors retain `define` inside class bodies. A `.hlypp` header library may also declare `define` helpers at file scope.
+Within `dodef`, `define`, and `funemp` function bodies, nested control-flow blocks (`when`, `else`, `repeatwhile`, and `lpdo`) must end with a semicolon immediately after their closing brace: `};`. Function declaration closing braces do not require a semicolon. Blocks outside those function bodies do not require this semicolon. In a conditional inside a function, write `}; else {`. Brace-free `doit`/`execute`/`done` blocks are syntax errors. Legacy `.yf` block syntax remains unchanged. Ordinary statements may be separated by newlines or semicolons. `##` begins a line comment. `give` returns from the current function; `escape` exits the nearest active loop. Top-level value-returning functions use `dodef`; no-value functions use `funemp`, which behaves like C++ `void`. `funemp` functions may use `give;` to exit early, but `give expression;` is rejected. A `define` helper may only be declared inside a `dodef` or `funemp` function and is local to that function invocation. Class methods and constructors retain `define` inside class bodies. A `.yhlpp` header library may also declare `define` helpers at file scope.
 
 ## Classes and objects
 
@@ -117,11 +117,11 @@ Operators include +, -, *, /, %, **, //, .., ==, ~=, <, <=, >, >=, both, either,
 - `!$name` accesses a custom variable. Braced custom names may contain punctuation or spaces.
 - `!#inptype("prompt")` reads one line and returns a string; end-of-file returns void.
 - `!#entryuse <inout>` enables `yout` stream output and `yin` stream input.
-- `!#inclib %path.hlypp%` executes an embedded .hlypp library.
-- `!#libinc "path.hlypp"` executes an external .hlypp library.
+- `!#inclib %path.yhlpp%` executes an embedded .yhlpp library.
+- `!#libinc "path.yhlpp"` executes an external .yhlpp library.
 - `!#adeq "path.yaq"` executes an external Adequit helper in the caller's environment.
 
-The embedder maps a library by its filename without the .hlypp suffix. Duplicate library basenames are rejected at build time. Nested imports have a depth limit of 64.
+The embedder maps a library by its filename without the .yhlpp suffix. Duplicate library basenames are rejected at build time. Nested imports have a depth limit of 64.
 
 ## Built-ins
 
@@ -156,6 +156,6 @@ The `ytd::timeo` duration may be fractional; negative, non-numeric, infinite, an
 
 ## Modern standard-library headers
 
-Standard `.hlypp` libraries use the same brace-based `dodef` declarations as `.ysrpp` programs. They can also expose object-oriented APIs with `class`, per-instance `stash` fields, `define` constructors and methods, `this`, and method calls. Existing procedural helper functions remain available for compatibility. Examples include `Point2D` and `Circle2D` in `std/geometry.hlypp`, `Vector3D` and `Sphere3D` in `std/geometry3d.hlypp`, `Temperature` in `std/convert.hlypp`, `PhysicsBody` in `std/physics.hlypp`, `SamplePair` in `std/statistics.hlypp`, `MathValue` in `std/math.hlypp`, and `StringBuilder` in `std/strings.hlypp`.
+Standard `.yhlpp` libraries use the same brace-based `dodef` declarations as `.yfpp` programs. They can also expose object-oriented APIs with `class`, per-instance `stash` fields, `define` constructors and methods, `this`, and method calls. Existing procedural helper functions remain available for compatibility. Examples include `Point2D` and `Circle2D` in `std/geometry.yhlpp`, `Vector3D` and `Sphere3D` in `std/geometry3d.yhlpp`, `Temperature` in `std/convert.yhlpp`, `PhysicsBody` in `std/physics.yhlpp`, `SamplePair` in `std/statistics.yhlpp`, `MathValue` in `std/math.yhlpp`, and `StringBuilder` in `std/strings.yhlpp`.
 
 Run `make test-modern-headers` to test these headers through both the interpreter and `gy++`'s LLVM runtime-compatibility path.

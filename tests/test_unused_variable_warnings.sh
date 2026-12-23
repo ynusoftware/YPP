@@ -2,7 +2,7 @@
 set -eu
 
 mkdir -p build
-source_file="build/unused-variable-warning.ysrpp"
+source_file="build/unused-variable-warning.yfpp"
 object_file="build/unused-variable-warning.ysro"
 warning_output="build/unused-variable-warning.txt"
 quiet_output="build/unused-variable-quiet.txt"

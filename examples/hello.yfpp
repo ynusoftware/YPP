@@ -1,5 +1,5 @@
 !#entryuse <inout>
-!#inclib %std/math.hlypp%
+!#inclib %std/math.yhlpp%
 
 dodef main() {
     stash score = 100;

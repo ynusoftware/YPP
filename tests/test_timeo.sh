@@ -4,7 +4,7 @@ root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-cat >"$tmp/timeo.ysrpp" <<'EOF'
+cat >"$tmp/timeo.yfpp" <<'EOF'
 !#entryuse <extlib>
 !#entryuse <inout>
 
@@ -21,41 +21,41 @@ dodef main() {
 EOF
 
 start=$(date +%s)
-"$root/ylang++" "$tmp/timeo.ysrpp" >"$tmp/interpreter.out"
+"$root/ylang++" "$tmp/timeo.yfpp" >"$tmp/interpreter.out"
 elapsed=$(($(date +%s) - start))
 test "$elapsed" -ge 1
 test "$(cat "$tmp/interpreter.out")" = "$(printf 'before\nafter')"
 
 start=$(date +%s)
-"$root/gy++" "$tmp/timeo.ysrpp" -o "$tmp/timeo-native"
+"$root/gy++" "$tmp/timeo.yfpp" -o "$tmp/timeo-native"
 "$tmp/timeo-native" >"$tmp/native.out"
 elapsed=$(($(date +%s) - start))
 test "$elapsed" -ge 1
 test "$(cat "$tmp/native.out")" = "$(printf 'before\nafter')"
 
-cat >"$tmp/missing-entry.ysrpp" <<'EOF'
+cat >"$tmp/missing-entry.yfpp" <<'EOF'
 dodef main() {
     ytd::timeo || 0.01;
 };
 EOF
-if "$root/gy++" -c "$tmp/missing-entry.ysrpp" -o "$tmp/missing.ysro" >"$tmp/missing.log" 2>&1; then
+if "$root/gy++" -c "$tmp/missing-entry.yfpp" -o "$tmp/missing.ysro" >"$tmp/missing.log" 2>&1; then
     echo "gy++ accepted ytd::timeo without !#entryuse <extlib>" >&2
     exit 1
 fi
 grep -q "ytd::timeo requires !#entryuse <extlib>" "$tmp/missing.log"
 
-cat >"$tmp/negative.ysrpp" <<'EOF'
+cat >"$tmp/negative.yfpp" <<'EOF'
 !#entryuse <extlib>
 dodef main() {
     ytd::timeo || -1;
 };
 EOF
-if "$root/ylang++" "$tmp/negative.ysrpp" >"$tmp/negative.out" 2>"$tmp/negative.log"; then
+if "$root/ylang++" "$tmp/negative.yfpp" >"$tmp/negative.out" 2>"$tmp/negative.log"; then
     echo "Y++ accepted a negative timeo duration" >&2
     exit 1
 fi
 grep -q "duration from 0 to 86400 seconds" "$tmp/negative.log"
-cat >"$tmp/lpdo.ysrpp" <<'EOF'
+cat >"$tmp/lpdo.yfpp" <<'EOF'
 !#entryuse <extlib>
 !#entryuse <inout>
 dodef main() {
@@ -66,20 +66,20 @@ dodef main() {
 }
 EOF
 expected=$(printf '1\n2\n3')
-"$root/ylang++" "$tmp/lpdo.ysrpp" >"$tmp/lpdo-interpreted.out"
+"$root/ylang++" "$tmp/lpdo.yfpp" >"$tmp/lpdo-interpreted.out"
 test "$(cat "$tmp/lpdo-interpreted.out")" = "$expected"
-"$root/gy++" "$tmp/lpdo.ysrpp" -o "$tmp/lpdo-native"
+"$root/gy++" "$tmp/lpdo.yfpp" -o "$tmp/lpdo-native"
 "$tmp/lpdo-native" >"$tmp/lpdo-native.out"
 test "$(cat "$tmp/lpdo-native.out")" = "$expected"
 
-cat >"$tmp/lpdo-missing-entry.ysrpp" <<'EOF'
+cat >"$tmp/lpdo-missing-entry.yfpp" <<'EOF'
 dodef main() {
     lpdo (stash t = 0; t < 1; t = t + 1) {
         stat 0;
     };
 }
 EOF
-if "$root/gy++" -c "$tmp/lpdo-missing-entry.ysrpp" -o "$tmp/lpdo-missing.ysro" >"$tmp/lpdo-missing.log" 2>&1; then
+if "$root/gy++" -c "$tmp/lpdo-missing-entry.yfpp" -o "$tmp/lpdo-missing.ysro" >"$tmp/lpdo-missing.log" 2>&1; then
     echo "gy++ accepted lpdo without !#entryuse <extlib>" >&2
     exit 1
 fi

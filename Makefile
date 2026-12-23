@@ -36,7 +36,7 @@ dep:
 
 .PHONY: all clean libraries help test-runtime-install test-diagnostics test-ypp-identity test-funemp test-braces test-entry-validation test-undefined-names test-extlib test-target-triple test-math-entry test-defer test-numeric-types test-unused-variable-warnings FORCE install install-runtime
 .DEFAULT_GOAL := all
-HLYPP_FILES := $(shell find std -type f -name '*.hlypp' -not -path '*/.git/*' -not -path '*/build/*' 2>/dev/null | LC_ALL=C sort)
+HLYPP_FILES := $(shell find std -type f \( -name '*.yhlpp' -o -name '*.hlypp' \) -not -path '*/.git/*' -not -path '*/build/*' 2>/dev/null | LC_ALL=C sort)
 BUILD_DIR := build
 EMBEDDER := $(BUILD_DIR)/embed_hlypp
 EMBEDDED_SOURCE := $(BUILD_DIR)/embedded_libraries.c
@@ -48,7 +48,7 @@ help:
 	@echo "YLANG++ build targets:"
 	@echo "  make              Build YLANG++ and the gy++ native compiler"
 	@echo "  make gy++         Build the integrated Y++ LLVM native compiler"
-	@echo "  make libraries    Generate the embedded .hlypp library table"
+	@echo "  make libraries    Generate the embedded .yhlpp library table"
 	@echo "  make clean        Remove generated files and executable"
 $(BUILD_DIR):
 	mkdir -p $@
@@ -105,11 +105,11 @@ test-runtime-install: all
 
 test-native: gy++ ylang++
 	@mkdir -p $(BUILD_DIR)
-	@./gy++ tests/native/hello.ysrpp -o $(BUILD_DIR)/native-hello
+	@./gy++ tests/native/hello.yfpp -o $(BUILD_DIR)/native-hello
 	@$(BUILD_DIR)/native-hello | grep -q 'native-ypp-ok'
 	@$(BUILD_DIR)/native-hello | grep -q '^42$$'
-	@./gy++ tests/native/helper.ysrpp -c -o $(BUILD_DIR)/helper.ysro
-	@./gy++ tests/native/main.ysrpp -c -o $(BUILD_DIR)/main.ysro
+	@./gy++ tests/native/helper.yfpp -c -o $(BUILD_DIR)/helper.ysro
+	@./gy++ tests/native/main.yfpp -c -o $(BUILD_DIR)/main.ysro
 	@./gy++ $(BUILD_DIR)/helper.ysro $(BUILD_DIR)/main.ysro -o $(BUILD_DIR)/native-multi
 	@$(BUILD_DIR)/native-multi | grep -q '^42$'
 	@sh tests/test_native_runtime_fallback.sh

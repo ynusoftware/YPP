@@ -3,7 +3,7 @@ set -eu
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-cat > "$tmp/bare_call.ysrpp" <<'EOF'
+cat > "$tmp/bare_call.yfpp" <<'EOF'
 !#entryuse <inout>
 dodef helper() {
     ytd::yout || "bare-call-ok" || finl;
@@ -13,23 +13,23 @@ dodef main() {
 };
 EOF
 
-./ylang++ --check "$tmp/bare_call.ysrpp"
-output="$(./ylang++ "$tmp/bare_call.ysrpp")"
+./ylang++ --check "$tmp/bare_call.yfpp"
+output="$(./ylang++ "$tmp/bare_call.yfpp")"
 printf '%s\n' "$output" | grep -qx 'bare-call-ok'
 
-./gy++ "$tmp/bare_call.ysrpp" -o "$tmp/bare_call"
+./gy++ "$tmp/bare_call.yfpp" -o "$tmp/bare_call"
 native_output="$("$tmp/bare_call")"
 printf '%s\n' "$native_output" | grep -qx 'bare-call-ok'
 
 # A bare call may target a function defined in a separately compiled source unit.
-cat > "$tmp/main.ysrpp" <<'EOF'
+cat > "$tmp/main.yfpp" <<'EOF'
 !#entryuse <inout>
 dodef main() {
     mainlp;
 };
 EOF
 
-cat > "$tmp/loop.ysrpp" <<'EOF'
+cat > "$tmp/loop.yfpp" <<'EOF'
 !#entryuse <extlib>
 !#entryuse <inout>
 dodef mainlp() {
@@ -40,8 +40,8 @@ dodef mainlp() {
 };
 EOF
 
-./gy++ "$tmp/main.ysrpp" -c -o "$tmp/main.ysro"
-./gy++ "$tmp/loop.ysrpp" -c -o "$tmp/loop.ysro"
+./gy++ "$tmp/main.yfpp" -c -o "$tmp/main.ysro"
+./gy++ "$tmp/loop.yfpp" -c -o "$tmp/loop.ysro"
 ./gy++ "$tmp/main.ysro" "$tmp/loop.ysro" -o "$tmp/multi-file"
 multi_output="$("$tmp/multi-file")"
 printf '%s\n' "$multi_output" | grep -qx '3'

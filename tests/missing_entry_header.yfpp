@@ -1,0 +1,5 @@
+!#libinc "tests/missing_entry_header.yhlpp"
+
+funemp main() {
+    stat 0;
+};

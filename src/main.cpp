@@ -25,7 +25,7 @@ std::string library_key(const char *argument) {
     std::string path(argument);
     const auto slash = path.find_last_of("/\\");
     if (slash != std::string::npos) path.erase(0, slash + 1);
-    const std::string suffix = ".hlypp";
+    const std::string suffix = path.size() >= 6 && path.compare(path.size() - 6, 6, ".yhlpp") == 0 ? ".yhlpp" : ".hlypp";
     if (path.size() >= suffix.size() && path.compare(path.size() - suffix.size(), suffix.size(), suffix) == 0)
         path.erase(path.size() - suffix.size());
     return path;
@@ -61,11 +61,11 @@ int load_y_module(const char *path) {
 }
 void usage() {
     std::cout << "YLANG++ 0.2.0 - Y++ hybrid C/C++ language runtime\n"
-                 "Usage:\n  ylang++ [script.ysrpp]             Run a program (no file starts the REPL)\n"
-                 "  ylang++ --check <file.ysrpp>       Parse without executing\n"
-                 "  ylang++ --tokens <file.ysrpp>      Display lexical tokens\n"
-                 "  ylang++ --list-libs               List embedded .hlypp libraries\n"
-                 "  ylang++ --show-lib <path.hlypp>   Display an embedded library\n"
+                 "Usage:\n  ylang++ [script.yfpp]             Run a program (no file starts the REPL)\n"
+                 "  ylang++ --check <file.yfpp>       Parse without executing\n"
+                 "  ylang++ --tokens <file.yfpp>      Display lexical tokens\n"
+                 "  ylang++ --list-libs               List embedded .yhlpp libraries\n"
+                 "  ylang++ --show-lib <path.yhlpp>   Display an embedded library\n"
                  "  ylang++ --y-module <file.ysrm>     Load a compiled Y_ module before the Y++ program\n"
                  "  ylang++ --version                 Show version\n";
 }
@@ -102,7 +102,7 @@ int main(int argc, char **argv) {
     if (argc == 3 && std::string(argv[1]) == "--check") return ypp_runtime_check_file(argv[2]);
     if (argc == 3 && std::string(argv[1]) == "--tokens") {
         const std::string path = argv[2];
-        if (path.size() <= 6 || path.substr(path.size() - 6) != ".ysrpp") {
+        if (!((path.size() >= 5 && path.substr(path.size() - 5) == ".yfpp") || (path.size() >= 6 && path.substr(path.size() - 6) == ".ysrpp"))) {
             std::cerr << "YLANG++: source files must use .ysrpp\n"; return 2;
         }
         std::ifstream input(path, std::ios::binary);
@@ -117,7 +117,7 @@ int main(int argc, char **argv) {
     if (argc > 2) { usage(); return 2; }
     if (argc == 2) {
         const std::string path = argv[1];
-        if (path.size() <= 6 || path.substr(path.size() - 6) != ".ysrpp") {
+        if (!((path.size() >= 5 && path.substr(path.size() - 5) == ".yfpp") || (path.size() >= 6 && path.substr(path.size() - 6) == ".ysrpp"))) {
             std::cerr << "YLANG++: source files must use the .ysrpp extension\n"; return 2;
         }
     }

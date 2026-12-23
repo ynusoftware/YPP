@@ -11,8 +11,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: theprojectcreatorof2amthoughts/Y_
-          ref: chore/rename-ysrc-ysrm-extensions
+          repository: ynusoftware/Y_
+          ref: chore/yf-yhl-extension-migration
           path: Y_
       - name: Verify dependency installer
         run: make dep
@@ -20,17 +20,17 @@ jobs:
         run: make -j2
       - name: Runtime integration test
         run: |
-          ./ylang++ tests/runtime.ysrpp | tee runtime-output.txt
+          ./ylang++ tests/runtime.yfpp | tee runtime-output.txt
           grep -q "runtime-ok" runtime-output.txt
           grep -q "120" runtime-output.txt
           grep -q "36" runtime-output.txt
-          ./ylang++ --check tests/runtime.ysrpp
-          if ./ylang++ --check tests/invalid_top_level_define.ysrpp; then
+          ./ylang++ --check tests/runtime.yfpp
+          if ./ylang++ --check tests/invalid_top_level_define.yfpp; then
             echo 'top-level define unexpectedly accepted'
             exit 1
           fi
           ./ylang++ --list-libs
-          ./ylang++ --show-lib std/math.hlypp
+          ./ylang++ --show-lib std/math.yhlpp
       - name: Y++ identity syntax test
         run: sh tests/test_ypp_identity.sh
       - name: Y++ object model test
@@ -46,7 +46,7 @@ jobs:
       - name: Y++ mandatory brace syntax test
         run: make test-braces
       - name: Legacy input directive test
-        run: printf 'input-ok\n' | ./ylang++ examples/input.ysrpp | grep -q 'input-ok'
+        run: printf 'input-ok\n' | ./ylang++ examples/input.yfpp | grep -q 'input-ok'
       - name: Y++ yin stream input test
         run: sh tests/test_yin.sh
       - name: Y++ lineread capture test
@@ -69,32 +69,32 @@ jobs:
         run: make test-target-triple
       - name: Build a Y_ module and load it from Y++
         run: |
-          make -C Y_
-          ./Y_/gyy --module Y_/examples/interop_module.ysrc -o build/interop_module.ysrm
-          ./ylang++ --y-module ./build/interop_module.ysrm examples/interop_host.ysrpp | tee y-module-output.txt
+          make -C Y_ all
+          ./Y_/gyy --module Y_/examples/interop_module.yf -o build/interop_module.ysrm
+          ./ylang++ --y-module ./build/interop_module.ysrm examples/interop_host.yfpp | tee y-module-output.txt
           grep -q "Hello from a separately compiled Y_ module" y-module-output.txt
           grep -q "Hello from the Y++ program" y-module-output.txt
       - name: Native compiler smoke test
         run: |
-          ./gy++ tests/native/hello.ysrpp -o build/hello-native
+          ./gy++ tests/native/hello.yfpp -o build/hello-native
           ./build/hello-native | grep -q 'native-ypp-ok'
           ./build/hello-native | grep -q '^42$'
-          ./gy++ tests/native/hello.ysrpp -c -o build/hello-native.ysro
+          ./gy++ tests/native/hello.yfpp -c -o build/hello-native.ysro
           readelf -h build/hello-native.ysro | grep -q 'REL (Relocatable file)'
           ./gy++ build/hello-native.ysro -o build/hello-object-linked
           ./build/hello-object-linked | grep -q '^42$'
-          ./gy++ tests/native/helper.ysrpp -c -o build/helper.ysro
-          ./gy++ tests/native/main.ysrpp -c -o build/main.ysro
+          ./gy++ tests/native/helper.yfpp -c -o build/helper.ysro
+          ./gy++ tests/native/main.yfpp -c -o build/main.ysro
           ./gy++ build/helper.ysro build/main.ysro -o build/multi-object-linked
           ./build/multi-object-linked | grep -q '^42$'
-          ./ylang++ --check tests/y_import_program.ysrpp
-          if ./ylang++ --check tests/y_import_without_enable.ysrpp; then
+          ./ylang++ --check tests/y_import_program.yfpp
+          if ./ylang++ --check tests/y_import_without_enable.yfpp; then
             echo 'Y import unexpectedly allowed without enablement'
             exit 1
           fi
-          ./ylang++ tests/y_import_program.ysrpp | grep -q '81'
-          ./ylang++ examples/hello.ysrpp > build/hello-interpreted.txt
-          ./gy++ examples/hello.ysrpp -o build/hello-runtime-fallback
+          ./ylang++ tests/y_import_program.yfpp | grep -q '81'
+          ./ylang++ examples/hello.yfpp > build/hello-interpreted.txt
+          ./gy++ examples/hello.yfpp -o build/hello-runtime-fallback
           ./build/hello-runtime-fallback > build/hello-fallback.txt
           diff -u build/hello-interpreted.txt build/hello-fallback.txt
       - name: Persistent runtime install and clean test
@@ -109,10 +109,10 @@ jobs:
         run: cmake --build build-cmake --parallel 2
       - name: Runtime smoke test
         run: |
-          ./build-cmake/ylang++ examples/hello.ysrpp
-          ./build-cmake/gy++ tests/native/hello.ysrpp -o build-cmake/native-hello
+          ./build-cmake/ylang++ examples/hello.yfpp
+          ./build-cmake/gy++ tests/native/hello.yfpp -o build-cmake/native-hello
           ./build-cmake/native-hello | grep -q 42
-          ./build-cmake/ylang++ examples/hello.ysrpp > build-cmake/hello-interpreted.txt
-          ./build-cmake/gy++ examples/hello.ysrpp -o build-cmake/hello-runtime-fallback
+          ./build-cmake/ylang++ examples/hello.yfpp > build-cmake/hello-interpreted.txt
+          ./build-cmake/gy++ examples/hello.yfpp -o build-cmake/hello-runtime-fallback
           ./build-cmake/hello-runtime-fallback > build-cmake/hello-fallback.txt
           diff -u build-cmake/hello-interpreted.txt build-cmake/hello-fallback.txt
