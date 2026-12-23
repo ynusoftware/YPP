@@ -1,11 +1,11 @@
-!#entryuse <inout>
-!#inclib %std/math.yhlpp%
-!#inclib %std/geometry.yhlpp%
-!#inclib %std/geometry3d.yhlpp%
-!#inclib %std/convert.yhlpp%
-!#inclib %std/physics.yhlpp%
-!#inclib %std/statistics.yhlpp%
-!#inclib %std/strings.yhlpp%
+!#hdinc <inout>
+!#hdinc %std/math.yhlpp%
+!#hdinc %std/geometry.yhlpp%
+!#hdinc %std/geometry3d.yhlpp%
+!#hdinc %std/convert.yhlpp%
+!#hdinc %std/physics.yhlpp%
+!#hdinc %std/statistics.yhlpp%
+!#hdinc %std/strings.yhlpp%
 
 dodef main() {
     stash number = MathValue(3);
