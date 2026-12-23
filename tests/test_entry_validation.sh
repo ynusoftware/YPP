@@ -3,11 +3,11 @@ set -eu
 mkdir -p build
 log=build/entry-validation.log
 if ./gy++ -c tests/missing_entry_header.yfpp -o build/missing-entry.ysro >"$log" 2>&1; then
-    echo "gy++ accepted ytd::yout without !#entryuse <inout>" >&2
+    echo "gy++ accepted ytd::yout without !#hdinc <inout>" >&2
     exit 1
 fi
 cat "$log"
-grep -q "tests/missing_entry_header.yhlpp:2: error: ytd::yout requires !#entryuse <inout>" "$log"
+grep -q "tests/missing_entry_header.yhlpp:2: error: ytd::yout requires !#hdinc <inout>" "$log"
 grep -q "|     ytd::yout ||" "$log"
 grep -q "|     ^" "$log"
 ./gy++ -c tests/enabled_entry_header.yfpp -o build/enabled-entry.ysro
