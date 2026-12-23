@@ -311,7 +311,7 @@ static void tokenize(Parser *parser, const char *source) {
                 add_token(parser, token);
                 continue;
             }
-            if (directive_length == 8 && strncmp(start, "entryuse", 8) == 0) {
+            if ((directive_length == 8 && strncmp(start, "entryuse", 8) == 0) || (directive_length == 5 && strncmp(start, "hdinc", 5) == 0 && *cursor == '<')) {
                 while (*cursor == ' ' || *cursor == '\t') ++cursor;
                 if (*cursor++ != '<') { report_error(line, "expected '<entry-name>' after !#entryuse"); while (*cursor && *cursor != '\n') ++cursor; continue; }
                 const char *entry_start = cursor;
@@ -336,7 +336,7 @@ static void tokenize(Parser *parser, const char *source) {
                 if (*cursor != '\"' || cursor == path_start) { report_error(line, "expected a non-empty .ysrc path after !#yimport"); while (*cursor && *cursor != '\n') ++cursor; continue; }
                 token.kind = T_YIMPORT; token.text = copy_range(path_start, (size_t)(cursor - path_start)); ++cursor; add_token(parser, token); continue;
             }
-            if (directive_length == 6 && strncmp(start, "libinc", 6) == 0) {
+            if ((directive_length == 6 && strncmp(start, "libinc", 6) == 0) || (directive_length == 5 && strncmp(start, "hdinc", 5) == 0 && *cursor == '"' )) {
                 token.kind = T_LIBINC;
                 token.text = copy_range(start, directive_length);
                 add_token(parser, token);
@@ -359,7 +359,7 @@ static void tokenize(Parser *parser, const char *source) {
                 add_token(parser, token);
                 continue;
             }
-            if (directive_length != 6 || strncmp(start, "inclib", 6) != 0) {
+            if (!((directive_length == 6 && strncmp(start, "inclib", 6) == 0) || (directive_length == 5 && strncmp(start, "hdinc", 5) == 0))) {
                 report_error(line, "unknown directive; expected !#libinc, !#adeq, or !#inclib");
                 while (*cursor && *cursor != '\n') ++cursor;
                 continue;
