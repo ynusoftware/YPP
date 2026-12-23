@@ -15,7 +15,7 @@ static char *library_name(const char *path) {
     const char *base = strrchr(path, '/');
     base = base ? base + 1 : path;
     size_t length = strlen(base);
-    if (length <= 6 || strcmp(base + length - 6, ".hlypp") != 0) return NULL;
+    if (length <= 6 || (strcmp(base + length - 6, ".yhlpp") != 0 && strcmp(base + length - 6, ".hlypp") != 0)) return NULL;
     length -= 6;
     if (!is_identifier_start((unsigned char)base[0])) return NULL;
     for (size_t i = 1; i < length; ++i)
@@ -56,7 +56,7 @@ static int emit_source(FILE *output, const char *path, size_t index) {
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        fprintf(stderr, "usage: %s output.c library.hlypp [library.hlypp ...]\n", argv[0]);
+        fprintf(stderr, "usage: %s output.c library.yhlpp [library.yhlpp ...]\n", argv[0]);
         return 2;
     }
     FILE *output = fopen(argv[1], "w");
@@ -74,7 +74,7 @@ int main(int argc, char **argv) {
     for (int i = 2; i < argc; ++i) {
         names[i - 2] = library_name(argv[i]);
         if (!names[i - 2]) {
-            fprintf(stderr, "%s: library filename must be a .hlypp file with an identifier name\n", argv[i]);
+            fprintf(stderr, "%s: library filename must be a .yhlpp file with an identifier name\n", argv[i]);
             okay = 0;
             break;
         }
