@@ -660,7 +660,7 @@ int main(int argc,char** argv) {
     for(int i=1;i<argc;++i) {
         std::string a=argv[i];
         if(a=="--help"||a=="-h") {
-            std::cout<<"gy++ - Y++ LLVM native compiler\nUsage: gy++ source.ysrpp [-c] [-o output.ysro] [options]\n       gy++ unit.ysro [unit.ysro ...] -o executable\nOptions: --clang++ PATH, --color=auto|always|never, -O0..-O3, -Wall, -Wextra, -Wpedantic, -Werror, -g, -c, --help, --version\nThe source backend emits LLVM IR directly; it does not generate C.\n"; return 0;
+            std::cout<<"gy++ - Y++ LLVM native compiler\nUsage: gy++ source.yfpp [-c] [-o output.ysro] [options]\n       gy++ unit.ysro [unit.ysro ...] -o executable\nOptions: --clang++ PATH, --color=auto|always|never, -O0..-O3, -Wall, -Wextra, -Wpedantic, -Werror, -g, -c, --help, --version\nThe source backend emits LLVM IR directly; it does not generate C.\n"; return 0;
         }
         if(a=="--version") { std::cout<<"gy++ 0.4.0 (integrated LLVM IR backend)\n"; return 0; }
         if(a=="--color=always") color_mode = ColorMode::Always;
@@ -677,9 +677,9 @@ int main(int argc,char** argv) {
         else inputs.push_back(a);
     }
     if(inputs.empty()) { std::cerr<<"gy++: no input files\n"; return 2; }
-    const bool source=hasExt(inputs[0],".ysrpp");
-    if(source&&(inputs.size()!=1||std::any_of(inputs.begin(),inputs.end(),[](const auto& x){return !hasExt(x,".ysrpp");}))) { std::cerr<<"gy++: compile one source file at a time\n"; return 2; }
-    if(compileOnly&&!source) { std::cerr<<"gy++: -c requires one .ysrpp source file\n"; return 2; }
+    const bool source=hasExt(inputs[0],".yfpp")||hasExt(inputs[0],".ysrpp");
+    if(source&&(inputs.size()!=1||std::any_of(inputs.begin(),inputs.end(),[](const auto& x){return !hasExt(x,".yfpp")&&!hasExt(x,".ysrpp");}))) { std::cerr<<"gy++: compile one source file at a time\n"; return 2; }
+    if(compileOnly&&!source) { std::cerr<<"gy++: -c requires one .yfpp source file\n"; return 2; }
     if(!source&&std::any_of(inputs.begin(),inputs.end(),[](const auto& x){return !hasExt(x,".ysro");})) { std::cerr<<"gy++: link inputs must be .ysro files\n"; return 2; }
     if(output.empty()) output=defaultOutput(inputs[0]);
     if(compileOnly&&!hasExt(output,".ysro")) output+=".ysro";
