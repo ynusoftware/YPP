@@ -619,19 +619,21 @@ std::string runtimeArchivePath(const char* argv0) {
         std::ifstream file(path, std::ios::binary);
         return static_cast<bool>(file);
     };
-    if (!configured_path.empty() && exists(configured_path)) return configured_path;
+
     const std::string executable = argv0 ? argv0 : "";
     const auto slash = executable.find_last_of("/\\");
     const std::string directory = slash == std::string::npos ? "." : executable.substr(0, slash);
     std::vector<std::string> candidates;
     candidates.push_back("/usr/ylib/runtime/libypp_runtime.a");
     candidates.push_back("/usr/local/ylib/runtime/libypp_runtime.a");
+    candidates.push_back(directory + "/build/libypp_runtime.a");
     candidates.push_back(directory + "/../lib/libypp_runtime.a");
     candidates.push_back(directory + "/../lib/ypp_runtime.lib");
     candidates.push_back(directory + "/libypp_runtime.a");
     candidates.push_back(directory + "/ypp_runtime.lib");
     for (const auto& candidate : candidates) if (exists(candidate)) return candidate;
-    return configured_path;
+    if (!configured_path.empty() && exists(configured_path)) return configured_path;
+    return {};
 }
 
 bool hasExt(const std::string& s,const std::string& e) { return s.size()>=e.size()&&s.compare(s.size()-e.size(),e.size(),e)==0; }
